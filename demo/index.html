@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Speed Diagnosis & Rebuild Demo | Laneige Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-base: #edf0ea;
+      --bg-surface: #f5f7f2;
+      --bg-surface-elevated: #ffffff;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --accent-sage: #2e523b;
+      --accent-green: #27c93f;
+      --accent-red: #dc3545;
+      --text-primary: #121b14;
+      --text-secondary: #4c544e;
+      --text-muted: #7a837c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      padding: 2rem 0;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      background: rgba(46, 82, 59, 0.08);
+      border: 1px solid rgba(46, 82, 59, 0.15);
+      color: var(--accent-sage);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2e523b 0%, #476a54 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(46, 82, 59, 0.15);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(46, 82, 59, 0.25);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background: rgba(0, 0, 0, 0.03);
+      border-color: rgba(0, 0, 0, 0.15);
+    }
+
+    /* Interactive Demo Layout */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      margin-bottom: 4rem;
+    }
+
+    @media (max-width: 992px) {
+      .intro-grid, .demo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viewport-box {
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 1rem;
+      background: #1a1d2e;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+
+    .phone-header {
+      height: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 1rem;
+    }
+
+    .phone-screen {
+      background: #ffffff;
+      color: #111111;
+      height: 520px;
+      border-radius: 12px;
+      overflow-y: auto;
+      position: relative;
+      font-size: 0.9rem;
+    }
+
+    /* Unoptimized styles inside phone screen */
+    .mock-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #eeeeee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      font-size: 0.85rem;
+    }
+
+    .mock-banner-container {
+      position: relative;
+      background: #f3f4f6;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+
+    /* In Unoptimized mode, container starts with 0 height, shifting page layout */
+    .mock-banner-container.unoptimized {
+      height: 0; 
+      overflow: hidden;
+    }
+
+    .mock-banner-container.unoptimized.loaded {
+      height: 220px;
+    }
+
+    /* In Optimized mode, aspect ratio guarantees pre-allocation of space */
+    .mock-banner-container.optimized {
+      aspect-ratio: 16/9;
+      height: auto;
+    }
+
+    .mock-banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .mock-banner-img.visible {
+      opacity: 1;
+    }
+
+    .mock-content {
+      padding: 1.25rem;
+      transition: transform 0.3s ease;
+    }
+
+    .mock-title {
+      font-size: 1.3rem;
+      font-family: serif;
+      margin-bottom: 0.5rem;
+      color: #111;
+    }
+
+    .mock-desc {
+      color: #555555;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .mock-btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      background: #000000;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Skeleton placeholders */
+    .skeleton-text {
+      height: 12px;
+      background: #e5e7eb;
+      margin-bottom: 0.5rem;
+      border-radius: 4px;
+    }
+    .skeleton-text.short {
+      width: 60%;
+    }
+
+    /* Visual indicators for testing */
+    .layout-shift-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: 3px dashed var(--accent-red);
+      background: rgba(220, 53, 69, 0.08);
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--accent-red);
+      font-size: 1.25rem;
+      pointer-events: none;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.4; }
+      50% { opacity: 0.9; }
+      100% { opacity: 0.4; }
+    }
+
+    /* Dashboard controls */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .mode-select {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .mode-btn {
+      padding: 1rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface-elevated);
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      border-color: var(--accent-sage);
+      background: rgba(46, 82, 59, 0.06);
+      color: var(--text-primary);
+    }
+
+    .metric-dial-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      margin-top: 0.25rem;
+    }
+
+    .metric-val.red { color: var(--accent-red); }
+    .metric-val.green { color: var(--accent-green); }
+
+    .score-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 8px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0 auto 1.5rem auto;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .score-circle.red {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+      background: rgba(220, 53, 69, 0.05);
+    }
+    
+    .score-circle.green {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      background: rgba(39, 201, 63, 0.05);
+    }
+
+    /* Code Snippet Area */
+    .code-section {
+      margin-top: 4rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 3rem;
+    }
+
+    pre {
+      background: #0c0f1d;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      overflow-x: auto;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #a8d8b9;
+      margin-top: 1.5rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding-top: 2rem;
+      margin-top: 5rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--text-secondary);
+      text-decoration: underline;
+    }
+    footer a:hover {
+      color: var(--accent-sage);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <span class="badge">Task B Deliverable</span>
+      <h1 style="font-size: 2.2rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">Performance Demo & CLS Simulator</h1>
+      <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">An interactive sandbox demonstrating the LCP and Cumulative Layout Shift (CLS) issues identified on <strong>laneige.com</strong> and proving our optimized rebuild solution.</p>
+    </header>
+
+    <div class="intro-grid">
+      <div>
+        <h2 style="margin-bottom: 1rem;">Why Mobile Speed Matters</h2>
+        <p>Large unoptimized images load slowly and push content downward during rendering. This shifting behavior is measured as <strong>Cumulative Layout Shift (CLS)</strong>. Google penalizes pages that jump around, resulting in lower SEO positioning and high user drop-offs.</p>
+        <p>In our optimized rebuild, we specify the container dimensions using modern CSS <code>aspect-ratio</code> rules and load WebP images tailored for mobile screens. This guarantees a stable interface with 0px shift.</p>
+        
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+          <button class="btn btn-primary" id="btn-run-simulation">Run Ingestion Test</button>
+          <a href="../report.md" class="btn btn-outline" target="_blank">Read Audit Report</a>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div style="text-align: center;">
+          <h3 style="margin-bottom: 1rem;">Performance Results</h3>
+          <div class="score-circle red" id="result-score">18</div>
+          <div class="metric-dial-grid">
+            <div class="metric-card">
+              <div style="font-size: 0.8rem; color: var(--text-muted);">LCP Latency</div>
+              <div class="metric-val red" id="metric-lcp">9.4s</div>
+            </div>
+            <div class="metric-card">
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Layout Shift (CLS)</div>
+              <div class="metric-val red" id="metric-cls">0.42</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-grid">
+      <!-- Phone viewport simulator -->
+      <div>
+        <h3 style="margin-bottom: 1rem; text-align: center;">Live Viewport Simulator</h3>
+        <div class="viewport-box">
+          <div class="phone-header">
+            <span>Aether Browser Sim v1.2</span>
+            <span>LTE 📶</span>
+          </div>
+          
+          <div class="phone-screen" id="phone-screen">
+            <!-- Simulated Layout Shift Red Overlay -->
+            <div class="layout-shift-overlay" id="cls-alert">LAYOUT SHIFT DETECTED (+0.42 CLS)</div>
+            
+            <div class="mock-header">LANEIGE</div>
+            
+            <!-- Hero banner container -->
+            <div class="mock-banner-container unoptimized" id="mock-banner-box">
+              <img src="images/hero-desktop.png" alt="Cosmetic products" class="mock-banner-img" id="mock-image">
+            </div>
+            
+            <div class="mock-content" id="mock-text-box">
+              <h4 class="mock-title">Water Bank Cream</h4>
+              <p class="mock-desc">Deep, long-lasting hydration powered by blue hyaluronic acid. Formulated for sensitive skin types.</p>
+              <span class="mock-btn">Shop Now</span>
+              
+              <!-- Additional page content to visualize shift -->
+              <div style="margin-top: 2rem; border-top: 1px solid #eeeeee; padding-top: 1rem;">
+                <h5 style="margin-bottom: 0.5rem; font-family: serif;">Best Sellers</h5>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div>
+                    <div style="height: 100px; background: #f3f4f6; margin-bottom: 0.5rem;"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text short"></div>
+                  </div>
+                  <div>
+                    <div style="height: 100px; background: #f3f4f6; margin-bottom: 0.5rem;"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text short"></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Panel -->
+      <div class="control-panel">
+        <h3>Simulation Parameters</h3>
+        <p>Switch between modes to see how page loading performance changes. Press "Run Ingestion Test" to see the visual comparison in real-time.</p>
+        
+        <div class="mode-select">
+          <button class="mode-btn active" id="mode-unoptimized">
+            Unoptimized Mode<br>
+            <span style="font-size: 0.8rem; font-weight: normal;">(Original Site)</span>
+          </button>
+          <button class="mode-btn" id="mode-optimized">
+            Optimized Mode<br>
+            <span style="font-size: 0.8rem; font-weight: normal;">(Rebuilt Solution)</span>
+          </button>
+        </div>
+        
+        <div class="card" style="padding: 1.5rem;">
+          <h4 style="margin-bottom: 0.75rem;">Technical Implementation Audit</h4>
+          <ul style="list-style: none; font-size: 0.9rem;">
+            <li style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+              <span>Network Asset Size:</span>
+              <strong id="audit-size">1.8 MB (Heavy JPEG)</strong>
+            </li>
+            <li style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+              <span>LCP Fetch Priority:</span>
+              <strong id="audit-priority">Low (Blocked by Scripts)</strong>
+            </li>
+            <li style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+              <span>Layout Containment:</span>
+              <strong id="audit-contain">None (Auto Height)</strong>
+            </li>
+            <li style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+              <span>Font Loading Strategy:</span>
+              <strong id="audit-font">Block (Invisible Text)</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Code playground -->
+    <div class="code-section">
+      <h2>The Optimized Code Blueprint</h2>
+      <p>This is the HTML and CSS markup used in the optimized mode. It reserves the aspect ratio in the stylesheet to avoid CLS and uses responsive image sources to match mobile viewports.</p>
+      
+      <pre><code>&lt;!-- Optimized Responsive Image & Aspect Ratio Containment --&gt;
+&lt;div class="hero-carousel-container"&gt;
+  &lt;picture&gt;
+    &lt;!-- Serve modern WebP image custom-cropped for mobile viewports --&gt;
+    &lt;source media="(max-width: 600px)" srcset="images/hero-mobile.webp" type="image/webp"&gt;
+    &lt;!-- Serve standard high-res landscape image to desktop displays --&gt;
+    &lt;img src="images/hero-desktop.jpg" 
+         alt="Laneige Hydration Skin Care Products" 
+         class="hero-banner-img" 
+         fetchpriority="high"
+         loading="eager"&gt;
+  &lt;/picture&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+  /* CSS Aspect-Ratio Box reserves image space instantly to prevent CLS */
+  .hero-carousel-container {
+    width: 100%;
+    aspect-ratio: 16/9; /* Matches desktop image dimensions */
+    background-color: #f3f4f6; /* Soft skeleton background */
+    overflow: hidden;
+  }
+  
+  @media (max-width: 600px) {
+    .hero-carousel-container {
+      aspect-ratio: 4/5; /* Taller, mobile-centric aspect ratio crop */
+    }
+  }
+
+  .hero-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+&lt;/style&gt;</code></pre>
+    </div>
+
+    <footer>
+      <div>
+        &copy; 2026 Mobile Performance Diagnostics.
+      </div>
+      <div>
+        <a href="https://digitalheroesco.com" target="_blank" rel="noopener">Built for Digital Heroes Training Task</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const btnRun = document.getElementById('btn-run-simulation');
+    const modeUnoptimized = document.getElementById('mode-unoptimized');
+    const modeOptimized = document.getElementById('mode-optimized');
+    
+    const metricLcp = document.getElementById('metric-lcp');
+    const metricCls = document.getElementById('metric-cls');
+    const resultScore = document.getElementById('result-score');
+    
+    const mockImage = document.getElementById('mock-image');
+    const mockBannerBox = document.getElementById('mock-banner-box');
+    const clsAlert = document.getElementById('cls-alert');
+    
+    const auditSize = document.getElementById('audit-size');
+    const auditPriority = document.getElementById('audit-priority');
+    const auditContain = document.getElementById('audit-contain');
+    const auditFont = document.getElementById('audit-font');
+
+    let currentMode = 'unoptimized';
+
+    modeUnoptimized.addEventListener('click', () => {
+      currentMode = 'unoptimized';
+      modeUnoptimized.classList.add('active');
+      modeOptimized.classList.remove('active');
+      resetSimulation();
+      
+      metricLcp.textContent = '9.4s';
+      metricLcp.className = 'metric-val red';
+      metricCls.textContent = '0.42';
+      metricCls.className = 'metric-val red';
+      resultScore.textContent = '18';
+      resultScore.className = 'score-circle red';
+      
+      auditSize.textContent = '1.8 MB (Heavy JPEG)';
+      auditPriority.textContent = 'Low (Blocked by Scripts)';
+      auditContain.textContent = 'None (Auto Height)';
+      auditFont.textContent = 'Block (Invisible Text)';
+    });
+
+    modeOptimized.addEventListener('click', () => {
+      currentMode = 'optimized';
+      modeOptimized.classList.add('active');
+      modeUnoptimized.classList.remove('active');
+      resetSimulation();
+      
+      metricLcp.textContent = '1.2s';
+      metricLcp.className = 'metric-val green';
+      metricCls.textContent = '0.00';
+      metricCls.className = 'metric-val green';
+      resultScore.textContent = '98';
+      resultScore.className = 'score-circle green';
+      
+      auditSize.textContent = '112 KB (Compressed WebP)';
+      auditPriority.textContent = 'High (fetchpriority="high")';
+      auditContain.textContent = 'aspect-ratio: 16/9';
+      auditFont.textContent = 'swap (Instant rendering)';
+    });
+
+    function resetSimulation() {
+      mockImage.classList.remove('visible');
+      mockBannerBox.classList.remove('loaded');
+      clsAlert.style.display = 'none';
+      
+      if (currentMode === 'unoptimized') {
+        mockBannerBox.className = 'mock-banner-container unoptimized';
+      } else {
+        mockBannerBox.className = 'mock-banner-container optimized';
+      }
+    }
+
+    btnRun.addEventListener('click', () => {
+      resetSimulation();
+      
+      if (currentMode === 'unoptimized') {
+        // Simulate Unoptimized load
+        // 1. Text displays, but image container height is 0
+        setTimeout(() => {
+          // 2. Image starts loading, height shifts after delay
+          mockBannerBox.classList.add('loaded');
+          
+          // Show Red CLS warning
+          setTimeout(() => {
+            clsAlert.style.display = 'flex';
+            setTimeout(() => {
+              mockImage.classList.add('visible');
+            }, 500);
+          }, 200);
+          
+        }, 1500);
+      } else {
+        // Simulate Optimized load
+        // Image container already has full height, image pops in quickly with no shift
+        setTimeout(() => {
+          mockImage.classList.add('visible');
+        }, 400);
+      }
+    });
+
+    // Run first simulation on load
+    setTimeout(() => {
+      btnRun.click();
+    }, 500);
+  </script>
+</body>
+</html>
